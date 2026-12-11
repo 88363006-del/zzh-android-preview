@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#B84449" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>中臻汇·资产服务（安卓预览版）</title>
+<style>
+  :root {
+    --brand: #B84449;
+    --brand-dark: #933237;
+    --brand-soft: #FFF4F4;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --text: #262C34;
+    --sub: #77808D;
+    --line: #ECEEF2;
+    --green: #0E8A5C;
+    --gold: #B98324;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #E9EDF2;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: 76px;
+    overflow-x: hidden;
+  }
+  /* 顶部导航 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--brand);
+    color: #FFF;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .back-btn {
+    display: none;
+    background: rgba(255,255,255,0.16);
+    border: none;
+    color: #FFF;
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: #FFF; color: var(--brand);
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { font-size: 11px; opacity: 0.88; margin-top: 2px; }
+  .service-pill {
+    background: rgba(255,255,255,0.18);
+    color: #FFF;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* 通用组件 */
+  .page { display: none; }
+  .page.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 12px 0;
+    box-shadow: 0 2px 10px rgba(24, 34, 48, 0.04);
+  }
+  .btn-primary {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    color: #FFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-soft {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #EBD0D2;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-outline {
+    border: 1px solid var(--brand);
+    background: #FFF;
+    color: var(--brand);
+    border-radius: 18px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 5px;
+    margin-bottom: 4px;
+  }
+  .tag-red { background: #FFF1F1; color: var(--brand); }
+  .tag-gold { background: #FDF6E7; color: var(--gold); }
+  .tag-green { background: #E9F7F1; color: var(--green); }
+  .price-red { color: var(--brand); font-weight: 700; }
+
+  /* 首页 Hero */
+  .hero {
+    background: linear-gradient(180deg, var(--brand) 0%, #D2656A 70%, var(--bg) 100%);
+    padding: 6px 12px 14px;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .district-select {
+    background: rgba(255,255,255,0.95);
+    border: none;
+    border-radius: 18px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+  }
+  .search-input-box {
+    flex: 1;
+    background: #FFF;
+    border-radius: 18px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+  }
+  .search-input-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 13px;
+    background: transparent;
+  }
+  .banner-box {
+    background: linear-gradient(135deg, #2C3340 0%, #434E61 100%);
+    color: #FFF;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .banner-label {
+    display: inline-block;
+    font-size: 10px;
+    background: rgba(255,255,255,0.18);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .banner-title { font-size: 16px; font-weight: 700; }
+  .banner-desc { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+  /* 快捷分类与三卡片 */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    text-align: center;
+    margin-top: 8px;
+  }
+  .cat-item { cursor: pointer; }
+  .cat-ico {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    margin: 0 auto 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+  }
+  .cat-txt { font-size: 12px; color: var(--text); }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 12px 0;
+  }
+  .action-tile {
+    background: #FFF;
+    border-radius: 10px;
+    padding: 11px 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    cursor: pointer;
+  }
+  .action-tile-t { font-size: 13px; font-weight: 700; color: var(--text); }
+  .action-tile-d { font-size: 11px; color: var(--sub); margin-top: 3px; }
+
+  /* 数据统计 */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .stat-n { font-size: 17px; font-weight: 700; color: var(--brand); }
+  .stat-l { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+  /* 筛选标签 */
+  .chips { display: flex; gap: 8px; padding: 10px 12px 0; overflow-x: auto; }
+  .chip {
+    background: #FFF;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--sub);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--brand); color: #FFF; border-color: var(--brand); }
+
+  /* 标的卡片 */
+  .asset-card { cursor: pointer; }
+  .asset-main { display: flex; gap: 11px; }
+  .asset-thumb {
+    width: 108px; height: 86px; border-radius: 8px;
+    background: linear-gradient(135deg, #F5E6E7 0%, #EFEFF3 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; flex-shrink: 0; font-size: 28px; color: var(--brand);
+  }
+  .stage-pill {
+    position: absolute; top: 0; left: 0;
+    background: var(--brand); color: #FFF;
+    font-size: 10px; padding: 2px 7px;
+    border-top-left-radius: 8px; border-bottom-right-radius: 8px;
+  }
+  .asset-info { flex: 1; min-width: 0; }
+  .asset-title {
+    font-size: 14px; font-weight: 700; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .asset-meta { font-size: 11px; color: var(--sub); margin-top: 4px; }
+  .asset-price { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+  .asset-foot {
+    display: flex; justify-content: space-between;
+    margin-top: 9px; padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 11px; color: var(--sub);
+  }
+
+  /* 表单 */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .input, .select, .textarea {
+    width: 100%; background: #F5F6F8; border: 1px solid #E6E8EC;
+    border-radius: 8px; padding: 10px 12px; font-size: 13px; outline: none;
+  }
+
+  /* 详情底部操作栏 */
+  .detail-bar {
+    position: fixed; bottom: 0; width: 100%; max-width: 440px;
+    background: #FFF; border-top: 1px solid var(--line);
+    padding: 8px 12px; display: none; gap: 8px; align-items: center; z-index: 120;
+  }
+  .detail-bar.show { display: flex; }
+
+  /* 底部五栏 TabBar */
+  .tabbar {
+    position: fixed; bottom: 0; width: 100%; max-width: 440px;
+    height: 60px; background: #FFF; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    z-index: 100;
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--sub); cursor: pointer;
+  }
+  .tab.active { color: var(--brand); font-weight: 700; }
+  .tab-ico { font-size: 18px; line-height: 1.1; margin-bottom: 2px; }
+  .tab-pub {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--brand); color: #FFF;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-top: -12px;
+    box-shadow: 0 4px 10px rgba(184, 68, 73, 0.35);
+  }
+
+  /* 弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+  }
+  .modal-box {
+    background: #FFF; border-radius: 14px; width: 100%; max-width: 330px;
+    padding: 18px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" id="backBtn" onclick="goBack()">‹ 返回</button>
+      <div class="brand-badge" id="brandBadge">臻</div>
+      <div>
+        <div class="brand-title" id="navTitle">中臻汇·资产服务</div>
+        <div class="brand-sub" id="navSub">珠海站 · 综合资产服务</div>
+      </div>
+    </div>
+    <button class="service-pill" onclick="openService('', '全流程代拍')">客服</button>
+  </div>
+
+  <!-- 1. 首页 -->
+  <div class="page active" id="page-index">
+    <div class="hero">
+      <div class="search-row">
+        <select class="district-select" id="homeDistrict" onchange="renderHome()">
+          <option value="全市">珠海·全市</option>
+          <option value="香洲区">香洲区</option>
+          <option value="斗门区">斗门区</option>
+          <option value="金湾区">金湾区</option>
+          <option value="横琴">横琴</option>
+          <option value="高新区">高新区</option>
+          <option value="唐家">唐家</option>
+        </select>
+        <div class="search-input-box">
+          <input id="homeSearch" placeholder="搜索房产、车辆、资产" oninput="renderHome()" />
+        </div>
+      </div>
+      <div class="banner-box">
+        <div class="banner-label">资产服务</div>
+        <div class="banner-title">珠海法拍与综合资产服务平台</div>
+        <div class="banner-desc">覆盖香洲、斗门、金湾、横琴、高新、唐家 · 一对一尽调与代拍</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:700;">资产分类</span>
+        <span style="font-size:12px;color:var(--brand);cursor:pointer;" onclick="openPartner()">合作机构入驻 ›</span>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-item" onclick="filterHomeStage('')"><div class="cat-ico">🏠</div><div class="cat-txt">住宅房产</div></div>
+        <div class="cat-item" onclick="filterHomeStage('一拍')"><div class="cat-ico">🔨</div><div class="cat-txt">一拍标的</div></div>
+        <div class="cat-item" onclick="filterHomeStage('二拍')"><div class="cat-ico">🔥</div><div class="cat-txt">二拍捡漏</div></div>
+        <div class="cat-item" onclick="switchTab('tools')"><div class="cat-ico">🧮</div><div class="cat-txt">税费测算</div></div>
+      </div>
+    </div>
+
+    <div class="action-grid">
+      <div class="action-tile" onclick="filterHomeStage('')">
+        <div class="action-tile-t">🔨 我要竞拍</div>
+        <div class="action-tile-d">浏览在拍标的</div>
+      </div>
+      <div class="action-tile" onclick="openService('', '预约看样')">
+        <div class="action-tile-t">📋 我要委托</div>
+        <div class="action-tile-d">预约看样/尽调</div>
+      </div>
+      <div class="action-tile" onclick="openPartner()">
+        <div class="action-tile-t">🤝 成为合伙人</div>
+        <div class="action-tile-d">查看合作方式</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">房源数据</div>
+          <div style="font-size:11px;color:var(--sub);margin-top:2px;">当前展示珠海参考标的（支持离线预览）</div>
+        </div>
+        <button class="btn-outline" onclick="showModal('已更新', '当前已加载 4 套珠海参考标的及您本地发布的房源。')">刷新</button>
+      </div>
+      <div class="stats-row">
+        <div><div class="stat-n" id="stTotal">4</div><div class="stat-l">在拍资产</div></div>
+        <div><div class="stat-n" id="stFirst">2</div><div class="stat-l">一拍</div></div>
+        <div><div class="stat-n" id="stSecond">1</div><div class="stat-l">二拍</div></div>
+        <div><div class="stat-n" id="stResale">1</div><div class="stat-l">变卖</div></div>
+      </div>
+    </div>
+
+    <div class="chips" id="stageChips">
+      <div class="chip active" onclick="filterHomeStage('')">全部</div>
+      <div class="chip" onclick="filterHomeStage('一拍')">一拍</div>
+      <div class="chip" onclick="filterHomeStage('二拍')">二拍</div>
+      <div class="chip" onclick="filterHomeStage('变卖')">变卖</div>
+    </div>
+
+    <div id="homeAssetList"></div>
+  </div>
+
+  <!-- 2. 小工具（税费/按揭计算器） -->
+  <div class="page" id="page-tools">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--brand);margin-bottom:4px;">法拍税费与按揭贷款测算</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:14px;">估算契税、增值税、个税、首付款及参考月供</div>
+      <div class="field"><label>预计成交总价（万元）</label><input class="input" id="cPrice" type="number" value="200" oninput="runCalc()" /></div>
+      <div class="field"><label>建筑面积（㎡）</label><input class="input" id="cArea" type="number" value="110" oninput="runCalc()" /></div>
+      <div class="field">
+        <label>买方家庭套数</label>
+        <select class="select" id="cHouseNum" onchange="runCalc()">
+          <option value="1">首套房</option>
+          <option value="2">二套房</option>
+          <option value="3">三套及以上</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="cOverTwo" checked onchange="runCalc()" /> 原证满两年（免征增值税）</label>
+      </div>
+      <div class="field">
+        <label>按揭贷款成数：<strong id="cLoanRatioTxt" style="color:var(--brand);">7.0 成</strong></label>
+        <input type="range" id="cLoanRatio" min="0" max="7" step="0.5" value="7" style="width:100%" oninput="runCalc()" />
+      </div>
+      <div id="calcOutput" style="background:#F8F9FB;border-radius:10px;padding:12px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 3. 信息发布 -->
+  <div class="page" id="page-publish">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">发布资产 / 房源信息</div>
+      <div id="pubTierHint" style="font-size:12px;color:var(--sub);margin-bottom:12px;">当前为预览体验模式，支持本地登记并即时在首页查看</div>
+      <div class="field"><label>房源标题</label><input class="input" id="pubTitle" placeholder="如：珠海香洲区吉大某小区 2栋1201房" /></div>
+      <div class="field">
+        <label>所属区域</label>
+        <select class="select" id="pubDistrict">
+          <option value="香洲区">香洲区</option>
+          <option value="斗门区">斗门区</option>
+          <option value="金湾区">金湾区</option>
+          <option value="横琴">横琴</option>
+        </select>
+      </div>
+      <div class="field"><label>起拍价（万元）</label><input class="input" id="pubPrice" type="number" placeholder="如：168" /></div>
+      <div class="field"><label>建筑面积（㎡）</label><input class="input" id="pubArea" type="number" placeholder="如：98" /></div>
+      <button class="btn-primary" onclick="submitPublish()">立即发布</button>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:8px;">已发布的本地房源</div>
+      <div id="publishedList"></div>
+    </div>
+  </div>
+
+  <!-- 4. 活动 -->
+  <div class="page" id="page-activity">
+    <div class="card">
+      <span class="tag tag-red">珠海专场</span>
+      <div style="font-size:15px;font-weight:700;margin-top:4px;">法拍避坑与尽调公开课</div>
+      <div style="font-size:12px;color:var(--sub);margin:6px 0 12px;line-height:1.5;">拆解珠海法拍房税费测算、查租赁、按揭预审及交房腾退核心要点，预约即送标的尽调初筛。</div>
+      <button class="btn-primary" onclick="openService('', '免费获取房屋尽职调查报告')">立即报名预约</button>
+    </div>
+    <div class="card">
+      <span class="tag tag-gold">会员权益</span>
+      <div style="font-size:15px;font-weight:700;margin-top:4px;">V1 / V2 / V3 会员与合伙人计划</div>
+      <div style="font-size:12px;color:var(--sub);margin:6px 0 12px;line-height:1.5;">V1（980元/年）解锁房源发布；V2（3980元/年）含年度尽调与实地看样包；V3（9980元/年）享全流程代拍服务。</div>
+      <button class="btn-soft" onclick="openMembership()">查看会员详情</button>
+    </div>
+  </div>
+
+  <!-- 5. 我的 -->
+  <div class="page" id="page-mine">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="openLoginOrProfile()">
+      <div>
+        <div style="font-size:16px;font-weight:700;" id="mineName">登录 / 注册</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:4px;" id="mineMeta">点击体验手机号登录或完善基础资料</div>
+      </div>
+      <span style="color:var(--brand);font-size:13px;font-weight:600;">进入 ›</span>
+    </div>
+
+    <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
+      <div><div class="stat-n" id="mFavCnt">0</div><div class="stat-l">收藏标的</div></div>
+      <div><div class="stat-n" id="mAppCnt">0</div><div class="stat-l">预约记录</div></div>
+      <div><div class="stat-n" id="mPubCnt">0</div><div class="stat-l">发布房源</div></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:8px;">⭐ 我的收藏</div>
+      <div id="mineFavBox"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:8px;">📋 预约看样与服务记录</div>
+      <div id="mineAppBox"></div>
+    </div>
+  </div>
+
+  <!-- 子页：标的详情 -->
+  <div class="page" id="page-detail" style="padding-bottom:74px;">
+    <div id="detailBox"></div>
+  </div>
+
+  <!-- 子页：预约看样/法拍服务 -->
+  <div class="page" id="page-service">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--brand);margin-bottom:10px;" id="srvHeading">预约看样 / 服务委托</div>
+      <div id="srvHouseWrap" style="display:none;background:var(--brand-soft);color:var(--brand);padding:10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:12px;"></div>
+      <div class="field">
+        <label>服务类型</label>
+        <select class="select" id="srvType">
+          <option value="预约看样">预约看样</option>
+          <option value="全流程代拍（含尽调+按揭+腾退）">全流程代拍（含尽调+按揭+腾退）</option>
+          <option value="免费获取房屋尽职调查报告">免费获取房屋尽职调查报告</option>
+          <option value="法拍按揭贷款预审">法拍按揭贷款预审</option>
+        </select>
+      </div>
+      <div class="field"><label>您的称呼</label><input class="input" id="srvName" placeholder="如：张先生 / 李女士" /></div>
+      <div class="field"><label>联系电话</label><input class="input" id="srvPhone" type="tel" maxlength="11" placeholder="请输入11位手机号" /></div>
+      <div class="field"><label>意向看样日期</label><input class="input" id="srvDate" type="date" /></div>
+      <div class="field"><label>备注需求</label><textarea class="textarea" id="srvRemark" rows="3" placeholder="可填写意向时段或贷款/尽调需求"></textarea></div>
+      <button class="btn-primary" onclick="submitService()">提交预约</button>
+    </div>
+  </div>
+
+  <!-- 子页：登录与体验 -->
+  <div class="page" id="page-login">
+    <div class="card" style="text-align:center;padding:24px 16px;">
+      <div class="brand-badge" style="width:52px;height:52px;font-size:24px;margin:0 auto 10px;border:1px solid #F0D4D6;">臻</div>
+      <div style="font-size:17px;font-weight:700;">中臻汇 · 资产服务</div>
+      <div style="font-size:12px;color:var(--sub);margin:6px 0 18px;">手机号快捷登录，或直接以游客身份浏览核心功能</div>
+      <div class="field" style="text-align:left;"><label>体验手机号</label><input class="input" id="loginPhone" type="tel" maxlength="11" value="13800138000" /></div>
+      <button class="btn-primary" style="margin-bottom:10px;" onclick="doDemoLogin()">使用手机号体验登录</button>
+      <button class="btn-soft" onclick="switchTab('index')">暂不登录，先浏览体验</button>
+    </div>
+  </div>
+
+  <!-- 子页：个人资料 -->
+  <div class="page" id="page-profile">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:12px;">个人资料</div>
+      <div class="field"><label>称呼 / 昵称</label><input class="input" id="profName" /></div>
+      <div class="field"><label>手机号</label><input class="input" id="profPhone" disabled /></div>
+      <div class="field">
+        <label>关注区域</label>
+        <select class="select" id="profDistrict">
+          <option value="香洲区">香洲区</option>
+          <option value="斗门区">斗门区</option>
+          <option value="金湾区">金湾区</option>
+          <option value="横琴">横琴</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="saveProfile()">保存资料</button>
+    </div>
+  </div>
+
+  <!-- 子页：会员/合伙人 -->
+  <div class="page" id="page-extra">
+    <div id="extraBox"></div>
+  </div>
+
+  <!-- 详情底部栏 -->
+  <div class="detail-bar" id="detailBar">
+    <button class="btn-outline" id="favBtn" onclick="toggleFavCurrent()">☆ 收藏</button>
+    <button class="btn-outline" onclick="openService(currentHouse.title, '预约看样')">预约看样</button>
+    <button class="btn-primary" style="height:36px;flex:1;" onclick="openService(currentHouse.title, '全流程代拍（含尽调+按揭+腾退）')">委托代拍</button>
+  </div>
+
+  <!-- 底部五栏 TabBar -->
+  <div class="tabbar" id="tabBar">
+    <div class="tab active" data-tab="index" onclick="switchTab('index')"><span class="tab-ico">🏠</span><span>首页</span></div>
+    <div class="tab" data-tab="tools" onclick="switchTab('tools')"><span class="tab-ico">🧮</span><span>小工具</span></div>
+    <div class="tab" data-tab="publish" onclick="switchTab('publish')"><div class="tab-pub">＋</div><span>信息发布</span></div>
+    <div class="tab" data-tab="activity" onclick="switchTab('activity')"><span class="tab-ico">🎟️</span><span>活动</span></div>
+    <div class="tab" data-tab="mine" onclick="switchTab('mine')"><span class="tab-ico">👤</span><span>我的</span></div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-mask" id="modalMask" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div id="modalTitle" style="font-size:16px;font-weight:700;margin-bottom:8px;"></div>
+    <div id="modalBody" style="font-size:13px;color:var(--sub);line-height:1.55;margin-bottom:14px;"></div>
+    <button class="btn-primary" onclick="closeModal()">知道了</button>
+  </div>
+</div>
+
+<script>
+const REF_HOUSES = [
+  {
+    id: 'ZH-REF-440402-01',
+    title: '珠海市香洲区前河西路333号10栋2单元2301房',
+    district: '香洲区', plate: '前山/南屏', type: '房产', stage: '一拍',
+    startPrice: 296.1, evalPrice: 296.1, discount: '10.0折', deposit: 30.0, stepPrice: 1.5,
+    area: 148.0, layout: '4室2厅2卫', floor: '23/32层', orientation: '南北通透',
+    auctionTime: '2026-12-18 10:00', court: '珠海市香洲区人民法院', platform: '阿里资产·参考标的',
+    tags: ['香洲主城', '可按揭贷款', '参考标的'],
+    risk: {
+      level: '低风险（参考尽调）',
+      occupancy: '标的腾退路径清晰，具体交付以法院拍卖公告与现场核查为准。',
+      lease: '暂无长期租赁备案登记记录，参拍前建议再次复核不动产登记状态。',
+      tax: '契税按买方家庭套数及面积核定，可在「小工具」中估算。',
+      loan: '支持法拍按揭贷款预审，可联系顾问协助对接合作银行。'
+    }
+  },
+  {
+    id: 'ZH-REF-440402-02',
+    title: '珠海市珠海大道1号（华发新城四期）137栋1501房',
+    district: '香洲区', plate: '南湾/华发新城', type: '房产', stage: '一拍',
+    startPrice: 139.8, evalPrice: 198.0, discount: '7.1折', deposit: 15.0, stepPrice: 0.8,
+    area: 89.5, layout: '3室2厅2卫', floor: '15/30层', orientation: '朝南向阳',
+    auctionTime: '2026-12-20 10:00', court: '珠海市香洲区人民法院', platform: '阿里资产·参考标的',
+    tags: ['华发新城', '香洲区', '参考标的'],
+    risk: {
+      level: '低风险（重点关注）',
+      occupancy: '南湾成熟社区，建议参拍前核实水电物管明细及腾退节点。',
+      lease: '重点核查是否存在在先租约或居住权登记。',
+      tax: '建议结合首套/二套及面积标准核算综合成本。',
+      loan: '支持法拍按揭申请，建议提前办理征信与流水预审。'
+    }
+  },
+  {
+    id: 'ZH-REF-440403-03',
+    title: '珠海市斗门区盛兴二路1810号5栋2单元601房',
+    district: '斗门区', plate: '斗门井岸', type: '房产', stage: '二拍',
+    startPrice: 32.8, evalPrice: 46.9, discount: '7.0折', deposit: 4.0, stepPrice: 0.3,
+    area: 86.0, layout: '3室2厅1卫', floor: '6/18层', orientation: '南北通透',
+    auctionTime: '2026-12-23 10:00', court: '珠海市斗门区人民法院', platform: '阿里资产·参考标的',
+    tags: ['斗门区', '二拍7折', '参考标的'],
+    risk: {
+      level: '低风险（高性价比）',
+      occupancy: '斗门刚需住宅标的，起拍价低于评估价约14.1万元。',
+      lease: '无已知复杂长租约，具体以法院拍卖公告及现场调查为准。',
+      tax: '总价低、税费负担轻，适合刚需置业。',
+      loan: '可协助咨询斗门区域支持法拍贷的银行网点。'
+    }
+  },
+  {
+    id: 'ZH-REF-440404-04',
+    title: '珠海市金湾区三灶镇安基东路575号13栋310房',
+    district: '金湾区', plate: '金湾三灶', type: '房产', stage: '变卖',
+    startPrice: 18.2, evalPrice: 18.2, discount: '变卖标的', deposit: 2.0, stepPrice: 0.2,
+    area: 45.0, layout: '1室1厅1卫', floor: '3/20层', orientation: '朝南',
+    auctionTime: '2026-12-26 10:00', court: '珠海市金湾区人民法院', platform: '阿里资产·参考标的',
+    tags: ['金湾区', '低总价', '参考标的'],
+    risk: {
+      level: '中低风险（核查物管费）',
+      occupancy: '金湾三灶片区小户型拍品，建议核实历史物管与水电费。',
+      lease: '需核查是否存在短期租户及交房腾退节点。',
+      tax: '总价较低，建议结合自身购房套数核算契税。',
+      loan: '小户型或变卖标的建议提前确认资金准备情况。'
+    }
+  }
+];
+
+let stageFilter = '';
+let currentHouse = null;
+let lastTab = 'index';
+
+const getStore = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch(_) { return def; } };
+const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const allHouses = () => [...getStore('zzh_published', []), ...REF_HOUSES];
+
+function showModal(title, body) {
+  document.getElementById('modalTitle').innerText = title;
+  document.getElementById('modalBody').innerText = body;
+  document.getElementById('modalMask').style.display = 'flex';
+}
+function closeModal() { document.getElementById('modalMask').style.display = 'none'; }
+
+function setHeader(title, sub, showBack) {
+  document.getElementById('navTitle').innerText = title;
+  document.getElementById('navSub').innerText = sub;
+  document.getElementById('backBtn').style.display = showBack ? 'inline-block' : 'none';
+  document.getElementById('brandBadge').style.display = showBack ? 'none' : 'flex';
+}
+
+function switchTab(tab) {
+  lastTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('tabBar').style.display = 'grid';
+  document.getElementById('detailBar').classList.remove('show');
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  const titles = {
+    index: ['中臻汇·资产服务', '珠海站 · 综合资产服务'],
+    tools: ['实用小工具', '税费与按揭测算'],
+    publish: ['信息发布', '房源与资产登记'],
+    activity: ['活动与权益', '公开课与会员计划'],
+    mine: ['个人中心', '收藏、预约与资料']
+  };
+  setHeader(titles[tab][0], titles[tab][1], false);
+  if (tab === 'index') renderHome();
+  if (tab === 'tools') runCalc();
+  if (tab === 'publish') renderPublished();
+  if (tab === 'mine') renderMine();
+  window.scrollTo(0, 0);
+}
+
+function goBack() { switchTab(lastTab); }
+
+function filterHomeStage(st) {
+  stageFilter = st;
+  document.querySelectorAll('#stageChips .chip').forEach(c => {
+    c.classList.toggle('active', (c.innerText === '全部' && !st) || c.innerText === st);
+  });
+  renderHome();
+}
+
+function renderHome() {
+  const list = allHouses();
+  document.getElementById('stTotal').innerText = list.length;
+  document.getElementById('stFirst').innerText = list.filter(x => x.stage === '一拍').length;
+  document.getElementById('stSecond').innerText = list.filter(x => x.stage === '二拍').length;
+  document.getElementById('stResale').innerText = list.filter(x => x.stage === '变卖').length;
+
+  const dist = document.getElementById('homeDistrict').value;
+  const kw = document.getElementById('homeSearch').value.trim().toLowerCase();
+  const filtered = list.filter(item => {
+    if (dist !== '全市' && item.district !== dist) return false;
+    if (stageFilter && item.stage !== stageFilter) return false;
+    if (kw && !(`${item.title}${item.district}${item.plate}${item.court}`.toLowerCase().includes(kw))) return false;
+    return true;
+  });
+
+  const box = document.getElementById('homeAssetList');
+  if (!filtered.length) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--sub);padding:26px 14px;font-size:13px;">当前筛选条件下暂无标的，可切换区域或清空关键词查看。</div>';
+    return;
+  }
+  box.innerHTML = filtered.map(item => `
+    <div class="card asset-card" onclick="openDetail('${item.id}')">
+      <div class="asset-main">
+        <div class="asset-thumb">
+          🏠
+          <span class="stage-pill">${item.stage}</span>
+        </div>
+        <div class="asset-info">
+          <div class="asset-title">${item.title}</div>
+          <div class="asset-meta">${item.district} · ${item.plate || '珠海'} · ${item.area}㎡</div>
+          <div style="margin-top:4px;">${(item.tags || []).slice(0,2).map(t => `<span class="tag tag-red">${t}</span>`).join('')}</div>
+          <div class="asset-price">
+            <div><span style="font-size:11px;color:var(--sub);">起拍 </span><span class="price-red" style="font-size:18px;">${item.startPrice}</span><span class="price-red" style="font-size:12px;">万</span></div>
+            <span style="font-size:11px;color:var(--sub);text-decoration:line-through;">评估 ${item.evalPrice || item.startPrice}万</span>
+          </div>
+        </div>
+      </div>
+      <div class="asset-foot"><span>开拍：${item.auctionTime || '待公告'}</span><span>${item.platform || '平台发布'}</span></div>
+    </div>
+  `).join('');
+}
+
+function openDetail(id) {
+  const house = allHouses().find(x => x.id === id);
+  if (!house) return;
+  currentHouse = house;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  document.getElementById('tabBar').style.display = 'none';
+  document.getElementById('detailBar').classList.add('show');
+  setHeader('标的详情与尽调', house.district + ' · ' + house.stage, true);
+  updateFavBtn();
+
+  const r = house.risk || {
+    level: '常规尽调核验',
+    occupancy: '以法院拍卖公告与现场尽调为准。',
+    lease: '参拍前核查不动产租赁备案。',
+    tax: '可结合「小工具」测算契税与按揭。',
+    loan: '可预约顾问评估按揭方案。'
+  };
+
+  document.getElementById('detailBox').innerHTML = `
+    <div class="card">
+      <div><span class="tag tag-red">${house.stage} · ${house.discount || '参考价'}</span>${(house.tags || []).map(t => `<span class="tag tag-gold">${t}</span>`).join('')}</div>
+      <div style="font-size:16px;font-weight:700;line-height:1.4;margin:6px 0;">${house.title}</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div><span style="font-size:12px;color:var(--sub);">起拍价 </span><span class="price-red" style="font-size:24px;">${house.startPrice}</span><span class="price-red">万</span></div>
+        <span style="font-size:12px;color:var(--sub);">评估价 ${house.evalPrice || house.startPrice}万</span>
+      </div>
+      <div class="stats-row">
+        <div><div class="stat-n" style="font-size:14px;">${house.layout || '住宅'}</div><div class="stat-l">户型</div></div>
+        <div><div class="stat-n" style="font-size:14px;">${house.area}㎡</div><div class="stat-l">面积</div></div>
+        <div><div class="stat-n" style="font-size:14px;">${house.deposit || 10}万</div><div class="stat-l">保证金</div></div>
+        <div><div class="stat-n" style="font-size:14px;">${house.stepPrice || 0.5}万</div><div class="stat-l">加价幅度</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-top:10px;line-height:1.8;">
+        <div>开拍时间：<strong style="color:var(--brand);">${house.auctionTime || '以公告为准'}</strong></div>
+        <div>处置法院：${house.court || '珠海市人民法院'}</div>
+        <div>拍卖平台：${house.platform || '阿里资产·参考标的'}</div>
+      </div>
+    </div>
+    <div class="card" style="border:1px solid #F0DFC2;background:#FFFDF8;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:14px;font-weight:700;">🛡️ 尽职调查摘要</span>
+        <span class="tag tag-green">${r.level}</span>
+      </div>
+      <div style="font-size:12px;color:#4C5663;line-height:1.65;">
+        <div><strong>1. 腾退占用：</strong>${r.occupancy}</div>
+        <div><strong>2. 租约核查：</strong>${r.lease}</div>
+        <div><strong>3. 税费预估：</strong>${r.tax}</div>
+        <div><strong>4. 按揭支持：</strong>${r.loan}</div>
+      </div>
+    </div>
+  `;
+  window.scrollTo(0, 0);
+}
+
+function updateFavBtn() {
+  if (!currentHouse) return;
+  const favs = getStore('zzh_favs', []);
+  document.getElementById('favBtn').innerText = favs.includes(currentHouse.id) ? '⭐ 已收藏' : '☆ 收藏';
+}
+function toggleFavCurrent() {
+  if (!currentHouse) return;
+  let favs = getStore('zzh_favs', []);
+  if (favs.includes(currentHouse.id)) favs = favs.filter(x => x !== currentHouse.id);
+  else favs.push(currentHouse.id);
+  setStore('zzh_favs', favs);
+  updateFavBtn();
+}
+
+function openService(houseTitle, type) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-service').classList.add('active');
+  document.getElementById('tabBar').style.display = 'none';
+  document.getElementById('detailBar').classList.remove('show');
+  setHeader(type === '预约看样' ? '预约看样' : '法拍服务预约', '中臻汇专属顾问', true);
+  const sel = document.getElementById('srvType');
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value.includes(type)) { sel.selectedIndex = i; break; }
+  }
+  const wrap = document.getElementById('srvHouseWrap');
+  if (houseTitle) { wrap.style.display = 'block'; wrap.innerText = '意向标的：' + houseTitle; }
+  else { wrap.style.display = 'none'; wrap.innerText = ''; }
+  document.getElementById('srvDate').value = new Date().toISOString().slice(0, 10);
+  window.scrollTo(0, 0);
+}
+
+function submitService() {
+  const name = document.getElementById('srvName').value.trim();
+  const phone = document.getElementById('srvPhone').value.trim();
+  if (!name) return showModal('提示', '请输入您的称呼');
+  if (!/^1\d{10}$/.test(phone)) return showModal('提示', '请输入正确的11位手机号');
+  const apps = getStore('zzh_apps', []);
+  apps.unshift({
+    service: document.getElementById('srvType').value,
+    house: document.getElementById('srvHouseWrap').innerText.replace('意向标的：', '') || '全网定制找房',
+    date: document.getElementById('srvDate').value,
+    name, phone, time: new Date().toLocaleString()
+  });
+  setStore('zzh_apps', apps);
+  document.getElementById('srvName').value = '';
+  document.getElementById('srvPhone').value = '';
+  document.getElementById('srvRemark').value = '';
+  showModal('预约已提交', '预约信息已登记，顾问会尽快与您联系。');
+  switchTab('mine');
+}
+
+function runCalc() {
+  const price = parseFloat(document.getElementById('cPrice').value) || 0;
+  const area = parseFloat(document.getElementById('cArea').value) || 0;
+  const num = document.getElementById('cHouseNum').value;
+  const overTwo = document.getElementById('cOverTwo').checked;
+  const ratio = parseFloat(document.getElementById('cLoanRatio').value) || 0;
+  document.getElementById('cLoanRatioTxt').innerText = ratio.toFixed(1) + ' 成';
+
+  const deedRate = num === '1' ? (area <= 140 ? 0.01 : 0.015) : (num === '2' ? (area <= 140 ? 0.01 : 0.02) : 0.03);
+  const deed = price * deedRate;
+  const vat = overTwo ? 0 : price * 0.053;
+  const inc = price * 0.01;
+  const totalTax = deed + vat + inc;
+  const loan = price * (ratio / 10);
+  const down = price - loan;
+  const mr = 0.031 / 12, m = 360;
+  const monthly = loan > 0 ? (loan * 10000 * mr * Math.pow(1 + mr, m)) / (Math.pow(1 + mr, m) - 1) : 0;
+
+  document.getElementById('calcOutput').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:10px;">
+      <div><div class="price-red" style="font-size:16px;">${totalTax.toFixed(2)}万</div><div class="stat-l">预估总税费</div></div>
+      <div><div style="font-size:16px;font-weight:700;">${down.toFixed(1)}万</div><div class="stat-l">首付款</div></div>
+      <div><div style="font-size:16px;font-weight:700;">${Math.round(monthly)}元</div><div class="stat-l">参考月供</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--sub);line-height:1.7;">
+      <div>契税：${deed.toFixed(2)} 万元 · 增值税：${vat.toFixed(2)} 万元 · 个税：${inc.toFixed(2)} 万元</div>
+      <div>贷款总额：${loan.toFixed(1)} 万元（按 30 年 3.1% 利率估算）</div>
+    </div>
+  `;
+}
+
+function submitPublish() {
+  const title = document.getElementById('pubTitle').value.trim();
+  const district = document.getElementById('pubDistrict').value;
+  const startPrice = parseFloat(document.getElementById('pubPrice').value);
+  const area = parseFloat(document.getElementById('pubArea').value);
+  if (!title || !startPrice || !area) return showModal('提示', '请完整填写房源标题、起拍价和建筑面积');
+  const list = getStore('zzh_published', []);
+  list.unshift({
+    id: 'PUB-' + Date.now(), title, district, plate: district, type: '房产', stage: '一拍',
+    startPrice, evalPrice: startPrice, area, platform: '本地发布', tags: ['平台发布', district],
+    auctionTime: new Date().toLocaleDateString()
+  });
+  setStore('zzh_published', list);
+  document.getElementById('pubTitle').value = '';
+  document.getElementById('pubPrice').value = '';
+  document.getElementById('pubArea').value = '';
+  renderPublished();
+  showModal('发布成功', '房源已保存，可返回首页查看。');
+}
+
+function renderPublished() {
+  const list = getStore('zzh_published', []);
+  document.getElementById('publishedList').innerHTML = list.length
+    ? list.map(h => `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;" onclick="openDetail('${h.id}')"><strong>${h.title}</strong><div style="font-size:11px;color:var(--sub);margin-top:3px;">${h.district} · ${h.area}㎡ · 起拍 ${h.startPrice}万</div></div>`).join('')
+    : '<div style="font-size:12px;color:var(--sub);text-align:center;padding:12px 0;">暂无本地发布记录</div>';
+}
+
+function openLoginOrProfile() {
+  const user = getStore('zzh_user', null);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tabBar').style.display = 'none';
+  if (!user) {
+    document.getElementById('page-login').classList.add('active');
+    setHeader('登录与注册', '中臻汇·资产服务', true);
+  } else {
+    document.getElementById('page-profile').classList.add('active');
+    document.getElementById('profName').value = user.name || '';
+    document.getElementById('profPhone').value = user.phone || '';
+    document.getElementById('profDistrict').value = user.district || '香洲区';
+    setHeader('个人资料', '完善基础信息', true);
+  }
+}
+
+function doDemoLogin() {
+  const phone = document.getElementById('loginPhone').value.trim();
+  if (!/^1\d{10}$/.test(phone)) return showModal('提示', '请输入正确的11位手机号');
+  setStore('zzh_user', { name: '珠海拍友' + phone.slice(-4), phone, district: '香洲区' });
+  showModal('登录成功', '已进入体验账号，可体验全部核心功能。');
+  switchTab('mine');
+}
+
+function saveProfile() {
+  const user = getStore('zzh_user', { phone: '13800138000' });
+  user.name = document.getElementById('profName').value.trim() || '中臻汇用户';
+  user.district = document.getElementById('profDistrict').value;
+  setStore('zzh_user', user);
+  showModal('资料已保存', '您的个人基础信息已更新。');
+  switchTab('mine');
+}
+
+function renderMine() {
+  const user = getStore('zzh_user', null);
+  document.getElementById('mineName').innerText = user ? user.name : '登录 / 注册';
+  document.getElementById('mineMeta').innerText = user ? `手机：${user.phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')} · 关注：${user.district}` : '点击体验手机号登录或完善基础资料';
+  const favIds = getStore('zzh_favs', []);
+  const favs = allHouses().filter(h => favIds.includes(h.id));
+  const apps = getStore('zzh_apps', []);
+  const pubs = getStore('zzh_published', []);
+  document.getElementById('mFavCnt').innerText = favs.length;
+  document.getElementById('mAppCnt').innerText = apps.length;
+  document.getElementById('mPubCnt').innerText = pubs.length;
+
+  document.getElementById('mineFavBox').innerHTML = favs.length
+    ? favs.map(h => `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;" onclick="openDetail('${h.id}')"><strong>${h.title}</strong><div style="font-size:11px;color:var(--brand);margin-top:3px;">起拍 ${h.startPrice}万 · ${h.stage}</div></div>`).join('')
+    : '<div style="font-size:12px;color:var(--sub);text-align:center;padding:12px 0;">暂无收藏标的</div>';
+
+  document.getElementById('mineAppBox').innerHTML = apps.length
+    ? apps.map(a => `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;"><strong style="color:var(--brand);">${a.service}</strong><div>${a.house}</div><div style="color:var(--sub);margin-top:2px;">${a.time}</div></div>`).join('')
+    : '<div style="font-size:12px;color:var(--sub);text-align:center;padding:12px 0;">暂无预约记录</div>';
+}
+
+function openMembership() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-extra').classList.add('active');
+  document.getElementById('tabBar').style.display = 'none';
+  setHeader('会员权益中心', 'V1 / V2 / V3 会员服务包', true);
+  document.getElementById('extraBox').innerHTML = `
+    <div class="card"><span class="tag tag-red">V1 拍源发布会员</span> <strong class="price-red">¥980/年</strong><div style="font-size:12px;color:var(--sub);margin:8px 0;">解锁房源发布权限（8套/月）、珠海拍源同步与税费测算。</div><button class="btn-soft" onclick="openService('', 'V1会员权益咨询')">咨询开通 V1</button></div>
+    <div class="card"><span class="tag tag-gold">V2 尽调参拍会员</span> <strong class="price-red">¥3,980/年</strong><div style="font-size:12px;color:var(--sub);margin:8px 0;">含每年 4 份深度尽调报告 + 4 次实地看样 + 按揭预审。</div><button class="btn-soft" onclick="openService('', 'V2会员权益咨询')">咨询开通 V2</button></div>
+    <div class="card"><span class="tag tag-red">V3 至尊代拍会员</span> <strong class="price-red">¥9,980/年</strong><div style="font-size:12px;color:var(--sub);margin:8px 0;">含每年 12 份尽调 + 12 次看样 + 全流程参拍腾退过户服务。</div><button class="btn-primary" onclick="openService('', 'V3会员权益咨询')">咨询开通 V3</button></div>
+  `;
+}
+
+function openPartner() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-extra').classList.add('active');
+  document.getElementById('tabBar').style.display = 'none';
+  setHeader('合伙人中心', '渠道 / 金牌 / 城市合伙人', true);
+  document.getElementById('extraBox').innerHTML = `
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px;">中臻汇合伙人合作方式</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:12px;">
+        <div>• <strong>渠道合伙人</strong>：推广客户成交，享基础佣金分成</div>
+        <div>• <strong>金牌合伙人</strong>：尽调协同与高转化，享进阶分成</div>
+        <div>• <strong>城市合伙人</strong>：区域团队协同，享最高分成比例</div>
+      </div>
+      <button class="btn-primary" onclick="openService('', '全流程代拍（含尽调+按揭+腾退）')">提交合伙人入驻意向</button>
+    </div>
+  `;
+}
+
+renderHome();
+runCalc();
+</script>
+</body>
+</html>
